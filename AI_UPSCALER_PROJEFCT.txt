@@ -1,0 +1,158 @@
+# 🚀 AI Agent Prompt — Build Local AI Image & Video Upscaler Web App
+
+## 🎯 Objective
+
+Build a **high-performance, local-first AI-powered web application** for upscaling images and videos using state-of-the-art models such as Real-ESRGAN.
+
+The system must be production-grade in structure, modular, scalable, and optimized for GPU acceleration.
+
+---
+
+## 🧠 Core Requirements
+
+### 1. Features
+
+* Upload images and videos
+* Support drag-and-drop upload
+* Allow user to select:
+
+  * Upscale factor (2x, 4x, 8x)
+  * Model type (Real-ESRGAN variants)
+* Display real-time processing status:
+
+  * queued
+  * processing
+  * completed
+  * failed
+* Preview before/after comparison (slider view)
+* Download processed output
+* Batch processing support
+* Job queue system
+
+---
+
+## ⚙️ Technical Architecture
+
+### Frontend
+
+* React (with Vite)
+* Tailwind CSS (modern UI, glassmorphism or minimal dashboard style)
+* Zustand or Redux for state management
+* React Query (for API calls & caching)
+* Dropzone for file uploads
+* Component-based scalable structure
+
+---
+
+### Backend (Node.js Layer)
+
+* Node.js with Express or NestJS
+* REST API
+* Handles:
+
+  * file uploads
+  * job queue management
+  * communication with AI service
+* Use BullMQ or similar for queue system (Redis-based)
+
+---
+
+### AI Processing Service (Python)
+
+* Use Python with FastAPI
+* Integrate Real-ESRGAN for image upscaling
+* Use FFmpeg for video processing:
+
+  * Extract frames
+  * Process frames
+  * Reassemble video
+* GPU acceleration (CUDA if available)
+* Fallback to CPU if GPU unavailable
+
+---
+
+## 🔌 Integration Flow
+
+Frontend → Node.js API → Queue → Python AI Service → File Storage → Response
+
+---
+
+## 📁 File Handling
+
+* Store uploads temporarily
+* Store processed outputs separately
+* Clean up old files automatically
+* Support large file streaming (especially videos)
+
+---
+
+## 🚀 Performance Optimization
+
+* Use GPU acceleration (CUDA)
+* Process videos in frame chunks
+* Avoid blocking main thread
+* Implement queue concurrency control
+* Optimize memory usage for large files
+
+---
+
+## 🎨 UI/UX Requirements
+
+* Modern dashboard design
+* Job list panel (like task manager)
+* Progress bars for each job
+* Thumbnail previews
+* Before/after comparison slider
+* Clean responsive layout
+* Dark mode support
+
+---
+
+## 🔐 Additional Considerations
+
+* Error handling for failed jobs
+* Logging system (important)
+* Configurable settings (model paths, output folder)
+* Modular code structure for future extensions
+
+---
+
+## 📦 Suggested Open Source Tools
+
+* Real-ESRGAN (AI model)
+* FFmpeg (video processing)
+* BullMQ (queue system)
+* FastAPI (Python service)
+
+---
+
+## 🧪 Bonus Features (if possible)
+
+* Multiple model support
+* Drag-and-drop batch upload
+* Auto-enhance mode
+* Resolution prediction
+* GPU usage monitoring
+
+---
+
+## 📌 Development Guidelines
+
+* Write clean, maintainable, modular code
+* Separate concerns (frontend, backend, AI service)
+* Use environment configs
+* Provide clear folder structure
+* Include setup instructions
+
+---
+
+## 🎯 Final Goal
+
+Deliver a **fully functional local web app** where users can:
+
+* Upload media
+* Upscale it with AI
+* Monitor progress
+* Download high-quality results
+
+The system should feel like a **professional desktop-grade tool in a web interface**, not a simple demo.
