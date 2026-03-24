@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain } from 'electron';
+import { app, BrowserWindow, ipcMain, dialog } from 'electron';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
@@ -12,6 +12,8 @@ const isDev = process.env.NODE_ENV === 'development';
 let mainWindow;
 let loadingWindow;
 let pythonProcess;
+let weSpawnedBackend = false; // Track if WE started the backend
+let killBackendOnQuit = true; // User's choice
 
 function startPythonBackend() {
   const aiServiceDir = path.join(__dirname, '../../ai-service');
@@ -28,6 +30,7 @@ function startPythonBackend() {
     cwd: aiServiceDir,
     detached: false
   });
+  weSpawnedBackend = true;
 
   pythonProcess.stdout.on('data', (data) => {
     console.log(`[Python]: ${data}`);
@@ -115,7 +118,54 @@ function createMainWindow() {
     }
     mainWindow.show();
   });
+
+  // Close dialog — ask user what to do with the backend
+  mainWindow.on('close', async (e) => {
+    if (!weSpawnedBackend || !pythonProcess) {
+      return; // External backend, or no process — just quit
+    }
+
+    e.preventDefault();
+
+    const { response } = await dialog.showMessageBox(mainWindow, {
+      type: 'question',
+      buttons: ['Shutdown Backend & Quit', 'Keep Backend Running', 'Cancel'],
+      defaultId: 0,
+      cancelId: 2,
+      title: 'Close AI Upscaler',
+      message: 'What should happen to the AI backend?',
+      detail: 'The AI backend is currently running. You can shut it down or keep it running in the background for faster next start.',
+    });
+
+    if (response === 0) {
+      // Shutdown backend & quit
+      killBackendOnQuit = true;
+      mainWindow.destroy();
+      app.quit();
+    } else if (response === 1) {
+      // Keep backend running
+      killBackendOnQuit = false;
+      mainWindow.destroy();
+      app.quit();
+    }
+    // response === 2 => Cancel, do nothing
+  });
 }
+
+// IPC: Delete a job via backend API
+ipcMain.handle('delete-job', async (_event, jobId) => {
+  return new Promise((resolve, reject) => {
+    const req = http.request(`http://localhost:8000/api/v1/upscale/jobs/${jobId}`, {
+      method: 'DELETE',
+    }, (res) => {
+      let body = '';
+      res.on('data', (chunk) => body += chunk);
+      res.on('end', () => resolve(JSON.parse(body || '{}')));
+    });
+    req.on('error', reject);
+    req.end();
+  });
+});
 
 app.whenReady().then(async () => {
   createLoadingWindow();
@@ -154,9 +204,7 @@ app.on('window-all-closed', () => {
 });
 
 app.on('will-quit', () => {
-  if (pythonProcess) {
+  if (pythonProcess && killBackendOnQuit) {
     pythonProcess.kill();
   }
 });
-
-

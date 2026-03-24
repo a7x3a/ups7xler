@@ -68,3 +68,17 @@ export const useUploadFiles = () => {
     },
   });
 };
+
+export const useDeleteJob = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (jobId: string) => {
+      const { data } = await axios.delete(`${API_BASE}/jobs/${jobId}`);
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['jobs'] });
+    },
+  });
+};

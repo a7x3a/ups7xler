@@ -19,7 +19,7 @@ export const UploadSection: React.FC = () => {
   };
 
   const [scale, setScale] = useState('4');
-  const [model, setModel] = useState('RealESRGAN_x4plus');
+  const [model, setModel] = useState('SwinIR_General');
 
   const processUpload = (files: File[]) => {
     if (files.length === 0) return;
@@ -72,8 +72,8 @@ export const UploadSection: React.FC = () => {
             onChange={(e) => setModel(e.target.value)}
             className="w-full bg-transparent border border-border rounded-md px-3 py-2 text-sm text-foreground outline-none focus:border-foreground transition-colors"
           >
-            <option value="RealESRGAN_x4plus">REAL-ESRGAN X4 PLUS</option>
-            <option value="RealESRGAN_x4plus_anime_6B">REAL-ESRGAN ANIME</option>
+            <option value="SwinIR_General">SWINIR GENERAL</option>
+            <option value="SwinIR_Anime">SWINIR ANIME</option>
           </select>
         </div>
       </div>
