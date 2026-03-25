@@ -18,7 +18,13 @@ export const useJobs = () => {
 interface UploadParams {
   files: File[];
   model: string;
-  scale: string;
+  scale?: number;
+  resolution?: string;
+  fps?: number;
+  filter?: string;
+  codec?: string;
+  quality?: string;
+  mode?: string;
 }
 
 export const useUploadFiles = () => {
@@ -26,7 +32,7 @@ export const useUploadFiles = () => {
   const { addJobs, updateJob, removeJob } = useJobStore();
 
   return useMutation({
-    mutationFn: async ({ files, model, scale }: UploadParams) => {
+    mutationFn: async ({ files, model, scale, resolution, fps, filter, codec, quality, mode }: UploadParams) => {
       const promises = files.map(async (file) => {
         const uploadId = `upload-${Date.now()}-${Math.random().toString(36).substring(7)}`;
         const type = file.type.startsWith('video') ? 'video' : 'image';
@@ -44,7 +50,16 @@ export const useUploadFiles = () => {
         const formData = new FormData();
         formData.append('file', file);
         formData.append('model', model);
-        formData.append('scale', scale);
+        if (scale) formData.append('scale', scale.toString());
+        if (resolution) formData.append('resolution', resolution);
+        if (filter) formData.append('filter', filter);
+        if (mode) formData.append('mode', mode);
+        
+        if (type === 'video') {
+          if (fps) formData.append('fps', fps.toString());
+          if (codec) formData.append('codec', codec);
+          if (quality) formData.append('quality', quality);
+        }
 
         try {
           const { data } = await axios.post(`${API_BASE}/${type}`, formData, {
