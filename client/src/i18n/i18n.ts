@@ -4,7 +4,7 @@ import { initReactI18next } from 'react-i18next';
 const resources = {
   en: {
     translation: {
-      app_title: 'AI Media Upscaler',
+      app_title: 'UPS7XLER - Upscaler',
       upload_cta: 'Drag & drop images or videos here',
       select_files: 'Select Files',
       upscale_factor: 'Upscale Factor',

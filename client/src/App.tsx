@@ -29,14 +29,16 @@ const App: React.FC = () => {
     const api = (window as any).electronAPI;
     if (api?.onBackendLog) {
       api.onBackendLog((log: string) => {
+        // Filter out polling noise
+        if (log.includes('GET /upscale/stats') || log.includes('GET /upscale/jobs')) {
+          return;
+        }
         setLogs(prev => [...prev.slice(-99), log]);
       });
     }
   }, []);
 
-  useEffect(() => {
-    logsEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [logs]);
+  // Removed auto-scroll on logs change as requested
 
   return (
     <div className="h-screen w-full bg-background text-foreground flex flex-col overflow-hidden">

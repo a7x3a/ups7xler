@@ -38,7 +38,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onDelete }) => {
             {job.originalName}
           </p>
         </div>
-        
+
         <div className="flex shrink-0 items-center space-x-2">
           {isFailed && <AlertCircle className="w-3.5 h-3.5 text-red-500" />}
           {(isUploading || isProcessing || isQueued) && <Loader2 className="w-3.5 h-3.5 text-muted animate-spin" />}
@@ -68,9 +68,9 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onDelete }) => {
 
       {isCompleted && (
         <div className="flex space-x-2 mt-2 pt-2 border-t border-border">
-          <button 
+          <button
             onClick={() => setSelectedJobId(job.id)}
-            className="flex-1 flex items-center justify-center space-x-1.5 py-1.5 bg-secondary hover:bg-border text-foreground text-xs font-medium rounded-md transition-colors"
+            className="flex-1 flex items-center justify-center space-x-1.5 py-1.5 bg-secondary hover:bg-border text-white text-xs font-medium rounded-md transition-colors"
           >
             <Eye className="w-3 h-3" />
             <span>Preview</span>

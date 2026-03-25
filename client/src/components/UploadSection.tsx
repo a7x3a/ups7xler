@@ -19,7 +19,7 @@ export const UploadSection: React.FC = () => {
   };
 
   const [scale, setScale] = useState('4');
-  const [model, setModel] = useState('SwinIR_General');
+  const [model, setModel] = useState('real_sr');
 
   const processUpload = (files: File[]) => {
     if (files.length === 0) return;
@@ -72,8 +72,17 @@ export const UploadSection: React.FC = () => {
             onChange={(e) => setModel(e.target.value)}
             className="w-full bg-transparent border border-border rounded-md px-3 py-2 text-sm text-foreground outline-none focus:border-foreground transition-colors"
           >
-            <option value="SwinIR_General">SWINIR GENERAL</option>
-            <option value="SwinIR_Anime">SWINIR ANIME</option>
+            <option value="real_sr">SWINIR REAL (Default)</option>
+            <option value="color_dn_15">COLOR DENOISE (Low)</option>
+            <option value="color_dn_25">COLOR DENOISE (Med)</option>
+            <option value="color_dn_50">COLOR DENOISE (High)</option>
+            <option value="gray_dn_15">GRAY DENOISE (Low)</option>
+            <option value="gray_dn_25">GRAY DENOISE (Med)</option>
+            <option value="gray_dn_50">GRAY DENOISE (High)</option>
+            <option value="jpeg_car_10">JPEG REMOVAL (v1)</option>
+            <option value="jpeg_car_20">JPEG REMOVAL (v2)</option>
+            <option value="jpeg_car_30">JPEG REMOVAL (v3)</option>
+            <option value="jpeg_car_40">JPEG REMOVAL (v4)</option>
           </select>
         </div>
       </div>

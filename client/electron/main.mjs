@@ -13,22 +13,26 @@ let mainWindow;
 let loadingWindow;
 let pythonProcess;
 let weSpawnedBackend = false; // Track if WE started the backend
-let killBackendOnQuit = true; // User's choice
 
 function startPythonBackend() {
-  const aiServiceDir = path.join(__dirname, '../../ai-service');
-  
-  let pythonExecutable = path.join(aiServiceDir, 'venv', 'Scripts', 'python.exe');
+  const swinirServiceDir = path.join(__dirname, '../../swinir-service');
+
+  let pythonExecutable = path.join(swinirServiceDir, 'venv', 'Scripts', 'python.exe');
   if (process.platform !== 'win32') {
-    pythonExecutable = path.join(aiServiceDir, 'venv', 'bin', 'python');
+    pythonExecutable = path.join(swinirServiceDir, 'venv', 'bin', 'python');
   }
   if (!fs.existsSync(pythonExecutable)) {
     pythonExecutable = 'python'; // Fallback
   }
 
-  pythonProcess = spawn(pythonExecutable, ['run.py'], {
-    cwd: aiServiceDir,
-    detached: false
+  // Use uvicorn module from the venv
+  pythonProcess = spawn(pythonExecutable, ['-m', 'uvicorn', 'app.main:app', '--host', '0.0.0.0', '--port', '8001'], {
+    cwd: swinirServiceDir,
+    detached: false,
+    env: {
+      ...process.env,
+      PYTORCH_CUDA_ALLOC_CONF: 'expandable_segments:True'
+    }
   });
   weSpawnedBackend = true;
 
@@ -50,7 +54,7 @@ function startPythonBackend() {
 function checkBackendHealth(retries = 45) {
   return new Promise((resolve, reject) => {
     const check = (attemptsLeft) => {
-      http.get('http://localhost:8000/health', (res) => {
+      http.get('http://localhost:8001/health', (res) => {
         if (res.statusCode === 200) {
           resolve();
         } else {
@@ -89,8 +93,8 @@ function createLoadingWindow() {
     <html>
       <body style="background: #09090b; color: white; display: flex; align-items: center; justify-content: center; font-family: system-ui, sans-serif; height: 100vh; margin: 0; border: 1px solid #27272a; border-radius: 12px;">
         <div style="text-align: center;">
-          <h2 style="font-weight: 900; letter-spacing: 0.1em; color: #a1a1aa;">AI UPSCALER</h2>
-          <p style="color: #71717a; font-size: 14px;">Waking up AI engines...</p>
+          <h2 style="font-weight: 900; letter-spacing: 0.1em; color: #a1a1aa;">UPS7XLER - Upscaler</h2>
+          <p style="color: #71717a; font-size: 14px;">Waking up SwinIR engine...</p>
         </div>
       </body>
     </html>
@@ -119,43 +123,13 @@ function createMainWindow() {
     mainWindow.show();
   });
 
-  // Close dialog — ask user what to do with the backend
-  mainWindow.on('close', async (e) => {
-    if (!weSpawnedBackend || !pythonProcess) {
-      return; // External backend, or no process — just quit
-    }
-
-    e.preventDefault();
-
-    const { response } = await dialog.showMessageBox(mainWindow, {
-      type: 'question',
-      buttons: ['Shutdown Backend & Quit', 'Keep Backend Running', 'Cancel'],
-      defaultId: 0,
-      cancelId: 2,
-      title: 'Close AI Upscaler',
-      message: 'What should happen to the AI backend?',
-      detail: 'The AI backend is currently running. You can shut it down or keep it running in the background for faster next start.',
-    });
-
-    if (response === 0) {
-      // Shutdown backend & quit
-      killBackendOnQuit = true;
-      mainWindow.destroy();
-      app.quit();
-    } else if (response === 1) {
-      // Keep backend running
-      killBackendOnQuit = false;
-      mainWindow.destroy();
-      app.quit();
-    }
-    // response === 2 => Cancel, do nothing
-  });
+  // No-op: handled by will-quit and default close behavior
 }
 
 // IPC: Delete a job via backend API
 ipcMain.handle('delete-job', async (_event, jobId) => {
   return new Promise((resolve, reject) => {
-    const req = http.request(`http://localhost:8000/api/v1/upscale/jobs/${jobId}`, {
+    const req = http.request(`http://localhost:8001/upscale/jobs/${jobId}`, {
       method: 'DELETE',
     }, (res) => {
       let body = '';
@@ -172,15 +146,15 @@ app.whenReady().then(async () => {
   try {
     // Fast check if backend is already running
     await new Promise((resolve, reject) => {
-      const req = http.get('http://localhost:8000/health', (res) => {
+      const req = http.get('http://localhost:8001/health', (res) => {
         if (res.statusCode === 200) resolve();
         else reject();
       }).on('error', reject);
       req.setTimeout(500, reject);
     });
     console.log("Backend already running externally.");
-  } catch(e) {
-    console.log("Spawning embedded backend...");
+  } catch (e) {
+    console.log("Spawning SwinIR backend...");
     startPythonBackend();
     await checkBackendHealth();
   }
@@ -204,7 +178,14 @@ app.on('window-all-closed', () => {
 });
 
 app.on('will-quit', () => {
-  if (pythonProcess && killBackendOnQuit) {
-    pythonProcess.kill();
+  if (pythonProcess && weSpawnedBackend) {
+    console.log("Shutting down SwinIR backend...");
+    if (process.platform === 'win32') {
+      // On Windows, the python process might have children (uvicorn workers).
+      // use taskkill to recursively terminate the entire process tree.
+      spawn('taskkill', ['/f', '/t', '/pid', pythonProcess.pid.toString()]);
+    } else {
+      pythonProcess.kill('SIGTERM');
+    }
   }
 });
