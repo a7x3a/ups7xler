@@ -1,10 +1,3 @@
-import sys
-import torchvision
-# Monkey patch for Basicsr/Torchvision compatibility
-if not hasattr(torchvision.transforms, 'functional_tensor'):
-    from torchvision.transforms import functional as F
-    sys.modules['torchvision.transforms.functional_tensor'] = F
-
 import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware

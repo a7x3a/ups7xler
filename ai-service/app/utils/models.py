@@ -6,13 +6,13 @@ from app.core.config import settings
 logger = logging.getLogger(__name__)
 
 MODELS = {
-    'RealESRGAN_x4plus.pth': 'https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth',
-    'RealESRGAN_x4plus_anime_6B.pth': 'https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.2.4/RealESRGAN_x4plus_anime_6B.pth'
+    '003_realSR_BSRGAN_DFO_s64w8_SwinIR-M_x4_GAN.pth': 'https://github.com/JingyunLiang/SwinIR/releases/download/v0.0/003_realSR_BSRGAN_DFO_s64w8_SwinIR-M_x4_GAN.pth',
+    '001_classicalSR_DF2K_s64w8_SwinIR-M_x4.pth': 'https://github.com/JingyunLiang/SwinIR/releases/download/v0.0/001_classicalSR_DF2K_s64w8_SwinIR-M_x4.pth',
 }
 
 def download_models():
     """
-    Download Real-ESRGAN model weights if missing.
+    Download SwinIR model weights if missing.
     """
     os.makedirs(settings.MODELS_DIR, exist_ok=True)
     

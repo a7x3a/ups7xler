@@ -14,13 +14,11 @@ class Settings(BaseSettings):
     API_V1_STR: str = "/api/v1"
     PROJECT_NAME: str = "AI Media Upscaler"
     
-    # Real-ESRGAN Settings
-    DEFAULT_MODEL: str = "RealESRGAN_x4plus"
+    # SwinIR Settings
+    DEFAULT_MODEL: str = "SwinIR_General"
     ALLOWED_MODELS: List[str] = [
-        "RealESRGAN_x4plus",
-        "RealESRGAN_x4plus_anime",
-        "realesr-animevideov3",
-        "realesrgan-x4plus", # support both naming styles
+        "SwinIR_General",
+        "SwinIR_Anime",
     ]
     
     # FFmpeg Settings

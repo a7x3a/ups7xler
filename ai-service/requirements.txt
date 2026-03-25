@@ -4,8 +4,7 @@ python-multipart==0.0.9
 torch==2.2.1
 torchvision==0.17.1
 torchaudio==2.2.1
-realesrgan==0.3.0
-basicsr==1.4.2
+timm>=0.6.0
 opencv-python==4.9.0.80
 ffmpeg-python==0.2.0
 pydantic-settings==2.2.1

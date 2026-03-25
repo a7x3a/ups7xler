@@ -118,6 +118,15 @@ async def get_status(job_id: str):
         raise HTTPException(status_code=404, detail="Job not found")
     return jobs[job_id]
 
+@router.delete("/jobs/{job_id}")
+async def delete_job(job_id: str):
+    if job_id not in jobs:
+        raise HTTPException(status_code=404, detail="Job not found")
+    del jobs[job_id]
+    save_jobs()
+    return {"status": "deleted", "id": job_id}
+
+
 async def process_image_job(job_id: str, input_path: str, output_path: str, model: str, scale: int):
     try:
         upscaler = ImageUpscaler(model_name=model, scale=scale)
